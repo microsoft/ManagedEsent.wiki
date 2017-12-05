@@ -56,7 +56,7 @@ Here is a more advanced sample application (add link to `StockSample`) that crea
 
 # How Do I...?
 
-This _How Do I_ section offers sample code for common ESENT programming tasks. (Add link to `HowDoI`)
+This [How Do I](https://github.com/Microsoft/ManagedEsent/wiki/HowDoI) section offers sample code for common ESENT programming tasks.
 
 # Tutorials
 
