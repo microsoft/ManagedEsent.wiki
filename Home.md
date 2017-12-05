@@ -60,7 +60,7 @@ This _How Do I_ section offers sample code for common ESENT programming tasks. (
 
 # Tutorials
 
-(Add link to Using multi-valued columns)
+[Using multi-valued columns](https://github.com/Microsoft/ManagedEsent/wiki/Multi-Value-Column-Tutorial)
 
 # Performance
 
@@ -103,70 +103,82 @@ These classes provide an IDisposable wrapper around ESENT resources that should 
 * `Update` wraps JetPrepareUpdate and JetUpdate. The update is automatically canceled if disposed without being finished.
 The Instance, Session, and Table classes all provide implicit conversions to the underlying ESENT type so they can be used anywhere the wrapped type is required.
 
-`using (var instance = new Instance("stocksample"))`
-`{`
-    `instance.Parameters.CircularLog = true;`
-    `instance.Init();`
-    `using (var session = new Session(instance))`
-    `{`
-        `// Attach the database ...`
-        `using (var table = new Table(session, dbid, TableName, OpenTableGrbit.None))`
-        `{`
-            `using (var transaction = new Transaction(session))`
-            `{`
-                `// Do something...`
-                `transaction.Commit(CommitTransactionGrbit.None);`
-            `}`
-        `}`
-    `}`
-`}`
+```
+using (var instance = new Instance("stocksample"))
+{
+    instance.Parameters.CircularLog = true;
+    instance.Init();
+    using (var session = new Session(instance))
+    {
+        // Attach the database ...
+        using (var table = new Table(session, dbid, TableName, OpenTableGrbit.None))
+        {
+            using (var transaction = new Transaction(session))
+            {
+                // Do something...
+                transaction.Commit(CommitTransactionGrbit.None);
+            }
+        }
+    }
+}
+```
 
 ## ColumnStream
 This class wraps a tableid/columnid pair and exposes a stream interface for reading and writing data.
 
-`using (var stream = new ColumnStream(sesid, tableid, columnid))`
-`{`
-    `stream.Seek(-100, SeekOrigin.End);`
-    `stream.Read(data, 0, data.Length));`
-`}`
+```
+using (var stream = new ColumnStream(sesid, tableid, columnid))
+{
+    stream.Seek(-100, SeekOrigin.End);
+    stream.Read(data, 0, data.Length));
+}
+```
 
 ## EsentStopwatch
 This class combines JetGetThreadStats with System.Diagnostics.Stopwatch so you can measure ESENT activities.
 
-`EsentStopwatch stopwatch = EsentStopwatch.StartNew();`
-`// do something`
-`stopwatch.Stop();`
-`Console.WriteLine("Elapsed time: {0}", stopwatch.Elapsed);`
-`Console.WriteLine("Pages read: {0}", stopwatch.ThreadStats.cPageRead);`
+```
+EsentStopwatch stopwatch = EsentStopwatch.StartNew();
+// do something
+stopwatch.Stop();
+Console.WriteLine("Elapsed time: {0}", stopwatch.Elapsed);
+Console.WriteLine("Pages read: {0}", stopwatch.ThreadStats.cPageRead);
+```
 
 ## InstanceParameters/SystemParameters
 These classes provide properties to allow setting/getting system parameters.
 
-`SystemParameters.DatabasePageSize = 8192;`
+```
+SystemParameters.DatabasePageSize = 8192;
 
-`var parameters = new InstanceParameters(instance);`
-`parameters.LogFileDirectory = @"c:\logs";`
+var parameters = new InstanceParameters(instance);
+parameters.LogFileDirectory = @"c:\logs";
+```
 
 ## SetColumn/MakeKey/EscrowUpdate/RetrieveColumn/RetrieveColumnAs
 These convenience methods are strongly typed instead of taking a byte[]. The SetColumn and MakeKey overloads can be more efficient as they will pin data in-place instead of copying it. RetrieveColumnAsString optimizes memory allocation and conversion overhead. RetrieveColumn, RetrieveKey, and RetrieveBookmark all allocate memory so that the caller does not have to. 
 
-`Api.MakeKey(sesid, tableid, 56.87, MakeKeyGrbit.NewKey);`
-`// …`
-`Api.SetColumn(sesid, tableid, textcolumn, "hello", Encoding.Unicode);`
-`Api.SetColumn(sesid, tableid, int32column, 42);`
-`// …`
-`int? value = Api.RetrieveColumnAsInt32(sesid, tableid, columnid);`
-`// …`
-`Api.EscrowUpdate(sesid, tableid, columnid, -1);`
+```
+Api.MakeKey(sesid, tableid, 56.87, MakeKeyGrbit.NewKey);
+// ...
+Api.SetColumn(sesid, tableid, textcolumn, "hello", Encoding.Unicode);
+Api.SetColumn(sesid, tableid, int32column, 42);
+// …
+int? value = Api.RetrieveColumnAsInt32(sesid, tableid, columnid);
+// …
+Api.EscrowUpdate(sesid, tableid, columnid, -1);
+```
 
 ### TrySeek/TryMove/TrySetIndexRange
 These navigation methods return false when a record is not found instead of throwing an exception.
 
-`Api.MoveBeforeFirst(sesid, tableid);`
-`while (Api.TryMoveNext(sesid, tableid))`
-`{`
-    `// Do something...`
-`}`
+```
+Api.MoveBeforeFirst(sesid, tableid);
+while (Api.TryMoveNext(sesid, tableid))
+{
+    // Do something...
+}
+```
 
 ### IntersectIndexes
 This convenience method takes JET_TABLEIDs and intersects them, returning an enumeration of bookmarks.
@@ -174,36 +186,42 @@ This convenience method takes JET_TABLEIDs and intersects them, returning an enu
 ### Meta-data Enumeration Helpers
 These methods wrap the Jet functions that expose the meta-data of a database/table, returning an enumeration of meta-data objects. Methods found here include GetColumnDictionary, GetTableIndexes, GetTableNames.
 
-`foreach (string table in Api.GetTableNames(sesid, dbid))`
-`{`
-	`Console.WriteLine(table);`
-`}`
+```
+foreach (string table in Api.GetTableNames(sesid, dbid))
+{
+	Console.WriteLine(table);
+}
 
-`IDictionary<string, JET_COLUMNID> columnids = Api.GetColumnDictionary(sesid, tableid);`
-`Api.JetSetColumn(sesid, tableid, columnids["age"], 39);`
+IDictionary<string, JET_COLUMNID> columnids = Api.GetColumnDictionary(sesid, tableid);
+Api.JetSetColumn(sesid, tableid, columnids["age"], 39);
+```
 
 ### ColumnValue
 These are strongly typed classes that combine the members of the JET_RETRIEVECOLUMN and JET_SETCOLUMN structures along with a data member. You can use these classes along with SetColumns and RetrieveColumns to set or retrieve columns efficiently.
 
-`var keyColumn = new Int64ColumnValue { Columnid = columnids["key"] };`
-`var dataColumn = new StringColumnValue { Columnid = columnids["data"] };`
+```
+var keyColumn = new Int64ColumnValue { Columnid = columnids["key"] };
+var dataColumn = new StringColumnValue { Columnid = columnids["data"] };
 
-`keyColumn.Value = 1;`
-`dataColumn.Value = "something";`
+keyColumn.Value = 1;
+dataColumn.Value = "something";
 
-`Api.SetColumns(sesid, tableid, keyColumn, dataColumn);`
+Api.SetColumns(sesid, tableid, keyColumn, dataColumn);
+```
 
 ### TryOpenTable
 This method tries to open a table. This does not throw an exception if the table does not exist.
 
-`JET_TABLEID tableid;`
-`if (Api.TryOpenTable(this.sesid, this.dbid, this.table, OpenTableGrbit.None, out tableid))`
-`{`
-    `// do something with the table...`
-`}`
-`else`
-`{`
-    `// create the table...`
-`}`
+```
+JET_TABLEID tableid;
+if (Api.TryOpenTable(this.sesid, this.dbid, this.table, OpenTableGrbit.None, out tableid))
+{
+    // do something with the table...
+}
+else
+{
+    // create the table...
+}
+```
 Last edited May 29, 2010 at 1:03 PM by laurionb, version 25
 
